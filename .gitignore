@@ -1,0 +1,5 @@
+# pasta de serviço do preview local
+.claude/
+
+# ficheiros do sistema
+.DS_Store

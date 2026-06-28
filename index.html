@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!--
+  ┌───────────────────────────────────────────────────────────┐
+  │  OLÁ! ESTE É O TEU SITE COM UM JOGO SOBRE A ESCOLA.        │
+  │                                                            │
+  │  O texto cinzento dentro destas molduras são NOTAS para    │
+  │  ti. O navegador não as mostra.                            │
+  │                                                            │
+  │  O que podes mudar está marcado com «MUDA AQUI».           │
+  │  O jogo «Conheces a tua escola?» usa fotos da tua escola.  │
+  │  As perguntas estão lá em baixo, na lista ESPACOS:         │
+  │  podes acrescentar as tuas próprias fotos e nomes.         │
+  └───────────────────────────────────────────────────────────┘
+-->
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Olá Colégio Atlântico!</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --main: #0ea5e9;     /* azul-céu — como o mar do Atlântico */
+      --accent: #f59e0b;   /* laranja quente */
+      --good: #16a34a;     /* verde — resposta certa */
+      --bad: #dc2626;      /* vermelho — resposta errada */
+      --text: #0f172a;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      background: linear-gradient(135deg, var(--main), #2563eb);
+      color: white;
+      padding: 36px 20px;
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(14, 165, 233, 0.3);
+    }
+    header h1 { margin: 0 0 6px; font-size: 36px; }
+    header .sub { margin: 0; font-size: 17px; opacity: 0.95; }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+    }
+    .card h2 { color: var(--main); margin-top: 0; }
+
+    /* ===== Jogo ===== */
+    .game { text-align: center; }
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,0.6);
+    }
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .options button {
+      background: var(--bg);
+      border: 2px solid var(--main);
+      color: var(--main);
+      font-size: 17px;
+      font-weight: 700;
+      padding: 14px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, color 0.15s;
+    }
+    .options button:hover { background: var(--main); color: white; }
+    .options button:active { transform: scale(0.97); }
+    .options button.correct { background: var(--good); border-color: var(--good); color: white; }
+    .options button.wrong { background: var(--bad); border-color: var(--bad); color: white; }
+    .options button:disabled { cursor: default; opacity: 0.85; }
+
+    .bigbtn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 16px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.15s;
+    }
+    .bigbtn:hover { filter: brightness(1.08); }
+    .bigbtn:active { transform: scale(0.96); }
+
+    .meta { display: flex; justify-content: space-between; font-weight: 700; color: #475569; margin-bottom: 10px; }
+    .progress { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .progress > div { height: 100%; background: var(--accent); width: 0; transition: width 0.3s; }
+
+    .result-score { font-size: 48px; font-weight: 800; color: var(--main); margin: 6px 0; }
+    .result-msg { font-size: 19px; margin: 8px 0 20px; }
+
+    .hidden { display: none; }
+
+    /* interesses */
+    .tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+    .tags li {
+      background: var(--bg); border: 2px solid var(--accent); color: #b45309;
+      padding: 7px 15px; border-radius: 999px; font-weight: 600;
+    }
+
+    footer { text-align: center; margin-top: 26px; color: #94a3b8; font-size: 13px; }
+    footer a { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <!-- 👇 MUDA AQUI: o teu nome -->
+      <h1>Olá! Sou o Leon 👋</h1>
+      <!-- 👇 MUDA AQUI, se quiseres -->
+      <p class="sub">Sou novo no Colégio Atlântico. Vim da Rússia! 🇷🇺 → 🇵🇹</p>
+    </header>
+
+    <!-- ===== JOGO ===== -->
+    <section class="card game">
+      <h2>🎮 Conheces a tua escola?</h2>
+      <p>Adivinha que espaço da escola é cada foto!</p>
+
+      <!-- Ecrã inicial -->
+      <div id="screen-start">
+        <div class="photo-frame">
+          <img src="img/biblioteca1.jpg" alt="Espaço da escola">
+        </div>
+        <p style="margin-top:16px">Estas são fotos da nossa escola. Consegues reconhecer todos os espaços?</p>
+        <button class="bigbtn" onclick="iniciarJogo()">Começar! ▶</button>
+      </div>
+
+      <!-- Ecrã da pergunta -->
+      <div id="screen-quiz" class="hidden">
+        <div class="meta">
+          <span id="counter">1 / 8</span>
+          <span id="score">⭐ 0</span>
+        </div>
+        <div class="progress"><div id="bar"></div></div>
+        <div class="photo-frame">
+          <img id="quiz-img" src="" alt="Que espaço é este?">
+        </div>
+        <div class="options" id="options"></div>
+        <button class="bigbtn hidden" id="next-btn" style="margin-top:16px" onclick="proximaPergunta()">Continuar →</button>
+      </div>
+
+      <!-- Ecrã do resultado -->
+      <div id="screen-result" class="hidden">
+        <div class="result-score"><span id="final-score">0</span> / 8</div>
+        <p class="result-msg" id="result-msg"></p>
+        <button class="bigbtn" onclick="iniciarJogo()">Jogar outra vez 🔄</button>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE MIM ===== -->
+    <section class="card">
+      <h2>Sobre mim</h2>
+      <!-- 👇 MUDA AQUI -->
+      <p>Tenho 9 anos e gosto de aprender coisas novas. Estou a aprender português! 💪</p>
+      <ul class="tags">
+        <!-- 👇 MUDA AQUI: os teus interesses -->
+        <li>⚽ Futebol</li>
+        <li>🎮 Jogos</li>
+        <li>🤖 Robótica</li>
+        <li>🎨 Desenho</li>
+      </ul>
+    </section>
+
+    <footer>
+      Fotos dos espaços: <a href="https://colegioatlantico.pt/galeria.html" target="_blank" rel="noopener">galeria do Colégio Atlântico</a>
+      · feito com ❤️
+    </footer>
+
+  </div>
+
+  <script>
+    // ┌─────────────────────────────────────────────────────────┐
+    // │  ESPACOS DA ESCOLA — as perguntas do jogo.               │
+    // │  Cada linha: foto (img), nome (name), ícone (emoji).     │
+    // │  👇 MUDA AQUI: podes acrescentar espaços teus. Põe a      │
+    // │  foto na pasta img/ e copia uma linha como exemplo.      │
+    // └─────────────────────────────────────────────────────────┘
+    const ESPACOS = [
+      { img: "img/biblioteca1.jpg",       name: "Biblioteca",      emoji: "📚" },
+      { img: "img/laboratorio1.jpg",      name: "Laboratório",     emoji: "🔬" },
+      { img: "img/campo1.jpg",            name: "Campo de jogos",  emoji: "⚽" },
+      { img: "img/estufa2.jpg",           name: "Estufa",          emoji: "🌱" },
+      { img: "img/ludoteca1.jpg",         name: "Ludoteca",        emoji: "🎲" },
+      { img: "img/refeitorio1.jpg",       name: "Refeitório",      emoji: "🍽️" },
+      { img: "img/bussola1.jpg",          name: "A Bússola",       emoji: "🧭" },
+      { img: "img/sala1.jpg",             name: "Sala de aula",    emoji: "✏️" }
+    ];
+
+    // ===== Lógica do jogo (o «cérebro» — podes não mexer) =====
+    let ordem = [];
+    let indice = 0;
+    let pontos = 0;
+
+    function baralhar(lista) {
+      const a = lista.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function iniciarJogo() {
+      ordem = baralhar(ESPACOS.map((_, i) => i));
+      indice = 0;
+      pontos = 0;
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+      mostrarPergunta();
+    }
+
+    function mostrarPergunta() {
+      const espaco = ESPACOS[ordem[indice]];
+      document.getElementById("quiz-img").src = espaco.img;
+      document.getElementById("counter").textContent = (indice + 1) + " / " + ESPACOS.length;
+      document.getElementById("score").textContent = "⭐ " + pontos;
+      document.getElementById("bar").style.width = (indice / ESPACOS.length * 100) + "%";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      // resposta certa + 3 erradas ao acaso
+      const outras = baralhar(ESPACOS.filter(p => p.name !== espaco.name)).slice(0, 3);
+      const opcoes = baralhar([espaco, ...outras]);
+
+      const bloco = document.getElementById("options");
+      bloco.innerHTML = "";
+      opcoes.forEach(o => {
+        const b = document.createElement("button");
+        b.textContent = o.emoji + " " + o.name;
+        b.onclick = () => responder(b, o.name === espaco.name, espaco.name);
+        bloco.appendChild(b);
+      });
+    }
+
+    function responder(botao, certo, nomeCerto) {
+      const botoes = document.querySelectorAll("#options button");
+      botoes.forEach(b => {
+        b.disabled = true;
+        if (b.textContent.includes(nomeCerto)) b.classList.add("correct");
+      });
+      if (certo) {
+        pontos++;
+        document.getElementById("score").textContent = "⭐ " + pontos;
+      } else {
+        botao.classList.add("wrong");
+      }
+      document.getElementById("next-btn").classList.remove("hidden");
+    }
+
+    function proximaPergunta() {
+      indice++;
+      if (indice >= ESPACOS.length) {
+        mostrarResultado();
+      } else {
+        mostrarPergunta();
+      }
+    }
+
+    function mostrarResultado() {
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      document.getElementById("final-score").textContent = pontos;
+      const total = ESPACOS.length;
+      let mensagem;
+      if (pontos === total)        mensagem = "Incrível! Conheces a escola toda! 🏆";
+      else if (pontos >= total / 2) mensagem = "Muito bem! Já conheces quase tudo! 👏";
+      else                          mensagem = "Boa tentativa! Joga outra vez 🙂";
+      document.getElementById("result-msg").textContent = mensagem;
+    }
+  </script>
+</body>
+</html>
